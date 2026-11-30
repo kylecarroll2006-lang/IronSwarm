@@ -992,7 +992,7 @@ function userEnemySprite(k,im){const s=SPR[k],sz=s.size*2,R=ENEMIES[k].r;const m
 /* weapon sprite cache: rendered at 2x, sticker outline + cel shading; pivot (WPX,WPY) is the weapon's grip */
 const WSPR={},WSC=2,WPX=72,WPY=50;
 function weaponSprite(id,tier){const k=id+tier;if(WSPR[k])return WSPR[k];const cn=document.createElement('canvas');cn.width=210;cn.height=100;const x=cn.getContext('2d');
- const WD=WEAPONS[id]||{},u=USPR.weapons[id]||(WD.art&&USPR.weapons[WD.art]);if(u){const hu=!USPR.weapons[id]&&WD.hue;if(hu&&HAS_FILTER)x.filter=`hue-rotate(${WD.hue}deg) saturate(1.15)`;const bw=150,bh=70,ar=u.width/u.height;let w=bw,h=bw/ar;if(h>bh){h=bh;w=bh*ar}x.drawImage(u,WPX-w*.3,WPY-h/2,w,h);x.filter='none';if(tier>1){x.globalCompositeOperation='source-atop';x.fillStyle=hexA(TIERC[tier],.12);x.fillRect(0,0,210,100);x.globalCompositeOperation='source-over'}}
+ const WD=WEAPONS[id]||{},u=USPR.weapons[id]||(WD.art&&USPR.weapons[WD.art]);if(u){const hu=!USPR.weapons[id]&&WD.hue;if(hu&&HAS_FILTER)x.filter=`hue-rotate(${WD.hue}deg) saturate(1.15)`;const ar=u.width/u.height,A=150*70*.44;let w=Math.sqrt(A*ar),h=w/ar;if(w>142){w=142;h=w/ar}if(h>66){h=66;w=h*ar}x.drawImage(u,WPX-w*.3,WPY-h/2,w,h);x.filter='none';if(tier>1){x.globalCompositeOperation='source-atop';x.fillStyle=hexA(TIERC[tier],.12);x.fillRect(0,0,210,100);x.globalCompositeOperation='source-over'}}
  else{drawWeapon(x,WD.art||id,tier,WPX,WPY,0,0,WSC,0);celShade(x,210,100,.9)}
  const out=stickerCanvas(cn,u?3:4.5);WSPR[k]=out;return out}
 function drawWeaponSpr(c,id,tier,x,y,ang,recoil,s,t){const sp=weaponSprite(id,tier),k=s/WSC;c.save();c.translate(x,y);c.rotate(ang);if(Math.cos(ang)<0)c.scale(1,-1);c.translate(-recoil*7*s,0);c.drawImage(sp,-WPX*k,-WPY*k,210*k,100*k);
@@ -1516,7 +1516,7 @@ function jag(x1,y1,x2,y2,n=7){const pts=[{x:x1,y:y1}];for(let i=1;i<n;i++){const
 
 /* ================= WEAPONS ================= */
 function updateWeapons(dt){const P=G.P,n=P.weapons.length,cx=P.x,cy=P.y-16;
- P.weapons.forEach((w,i)=>{CUR_SRC=w;const d=WEAPONS[w.id];const sa=i/n*TAU+G.time*.75;const OR=58+n*5;w.rx=cx+Math.cos(sa)*OR;w.ry=cy+Math.sin(sa)*OR*.78;w.cd-=dt;w.recoil=Math.max(0,w.recoil-dt*7);
+ P.weapons.forEach((w,i)=>{CUR_SRC=w;const d=WEAPONS[w.id];const sa=i/n*TAU+G.time*.75;const OR=50+n*4;w.rx=cx+Math.cos(sa)*OR;w.ry=cy+Math.sin(sa)*OR*.78;w.cd-=dt;w.recoil=Math.max(0,w.recoil-dt*7);
   if(d.plant&&G.state==='play'){w.plT=(w.plT??3)-dt;if(w.plT<=0){w.plT=d.plant[w.tier-1];if(G.enemies.filter(e=>e.d.can).length<8){const a=rand(TAU),P=G.P,x=clamp(P.x+Math.cos(a)*rand(120,220),60,AW-60),y=clamp(P.y+Math.sin(a)*rand(90,160),60,AH-60);const e=makeEnemy('can',x,y);e.plant=true;for(let k=0;k<8;k++)part({t:'glow',x:x+rand(-20,20),y:y+rand(-10,10),vx:0,vy:-60,size:10,life:.5,col:'#7cf06a',add:true});dmgText(x,y-40,'🌱','heal')}}}
   if(d.kind==='drone'){updateDrone(w,i,dt,d);w.x=w.rx;w.y=w.ry;return}
   if(w.mel){updateMelee(w,d,dt);return}
@@ -1758,7 +1758,7 @@ function drawPlayer(c){const P=G.P;if(P.dead){c.save();c.translate(P.x,P.y);c.gl
 function drawWeapons(c,front){const P=G.P;if(P.dead)return;for(const w of P.weapons){if(!front)continue;const d=WEAPONS[w.id];
  if(w.mel&&w.mel.k==='saw'){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35;c.beginPath();const m=w.mel,a=lerp(m.a0,m.a1,easeInOut(Math.min(1,m.t/m.dur)));c.arc(P.x,P.y-16,m.rad,Math.min(m.a0,a),Math.max(m.a0,a));c.lineWidth=26;c.strokeStyle='#ffd23f';c.stroke();c.restore()}
  if(w.mel&&w.mel.k==='hammer'&&!w.mel.done){c.save();c.globalAlpha=.4;circ(c,w.mel.tx,w.mel.ty,d.aoe);c.strokeStyle='#d9b8ff';c.lineWidth=2;c.setLineDash([6,6]);c.stroke();c.restore()}
- c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(w.x,P.y+24,10,3,0,0,TAU);c.fill();addGlow(c,TIERC[w.tier],w.x,w.y,20,w.tier>1?.32:.15);drawWeaponSpr(c,w.id,w.tier,w.x,w.y,w.ang,w.recoil,1.08,G.time);
+ c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(w.x,P.y+24,10,3,0,0,TAU);c.fill();addGlow(c,TIERC[w.tier],w.x,w.y,20,w.tier>1?.32:.15);drawWeaponSpr(c,w.id,w.tier,w.x,w.y,w.ang,w.recoil,.86,G.time);
  if(d.kind==='drone'){const x=w.dx,y=w.dy;c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,y+46,12,4,0,0,TAU);c.fill();c.save();c.translate(x,y);c.beginPath();c.ellipse(0,0,15,7,0,0,TAU);fs(c,'#5a6b4a',3);circ(c,0,-3,6);fs(c,'#cfe9f5',2.5);c.globalAlpha=.5;c.beginPath();c.ellipse(-13,-6,9,2.5,0,0,TAU);c.ellipse(13,-6,9,2.5,0,0,TAU);c.fillStyle='#ddd';c.fill();c.globalAlpha=1;
   const a=w.dang||0;c.rotate(a);rr(c,2,-2.5,14,5,2);fs(c,'#4a515c',2);c.restore();addGlow(c,TIERC[w.tier],x,y+6,10,.6)}}}
 function drawEnemy(c,e){const s=SPR[e.type],sz=s.size,t=G.time;const born=Math.min(1,e.born*5);let sx=1+Math.sin(t*12+e.seed)*.06,sy=1-Math.sin(t*12+e.seed)*.06;if(e.d.can){sx=1+(e.flash>0?.08:0);sy=1-(e.flash>0?.08:0)}
