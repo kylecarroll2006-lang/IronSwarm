@@ -11,8 +11,8 @@
 <style>
 :root{--bg:#141019;--panel:#221b2b;--panel2:#2e2539;--txt:#f3ecdf;--dim:#a99db8;--acc:#ffcf4a;--good:#7cf06a;--bad:#ff6b6b;--t1:#cfd6dd;--t2:#5aa9ff;--t3:#b26bff;--t4:#ff4d5e;--ol:#1d1620}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#0c0a10;color:var(--txt);font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#game{position:fixed;inset:0;touch-action:none;display:block}
+html,body{margin:0;height:100%;background:#2a2320;color:var(--txt);font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#game{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;touch-action:none;display:block}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:5}
 .screen.on{display:flex;animation:scrIn .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes scrIn{from{opacity:0;transform:scale(.97)}}
@@ -1788,7 +1788,7 @@ function update(dt){G.time+=dt;
 /* ================= RENDER ================= */
 const cv=$('#game'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,ZOOM=1;const SAFE={t:0,r:0,b:0,l:0};
 const PC=document.createElement('canvas');PC.width=PC.height=280;const pctx=PC.getContext('2d');const PF=2;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ZOOM=clamp(Math.min(W,H)/640,.55,1.3);
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.style.width='';cv.style.height='';const _r=cv.getBoundingClientRect();W=Math.round(Math.max(_r.width,innerWidth,document.documentElement.clientWidth));H=Math.round(Math.max(_r.height,innerHeight,document.documentElement.clientHeight));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ZOOM=clamp(Math.min(W,H)/640,.55,1.3);
  const cs=getComputedStyle($('#safeprobe'));SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 const HUDB={pause:{x:0,y:0,w:0,h:0},skill:{x:0,y:0,r:0}};
@@ -2381,7 +2381,7 @@ function coopK(){const n=G&&G.players?G.players.length:1,x=Math.max(0,n-1);retur
 function makePortrait(pilot,col){const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');const im=USPR.pilots&&USPR.pilots[pilot&&pilot.face!=null?pilot.face:0];
  const g=x.createRadialGradient(60,40,6,60,56,62);g.addColorStop(0,'#5b4a78');g.addColorStop(1,'#241a30');x.fillStyle=g;x.fillRect(0,0,120,120);
  if(!im){drawPilotBust(x,pilot,60,58,.95);return c}
- const w=92,h=im.height*w/im.width;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=6;x.shadowOffsetY=3;x.drawImage(im,60-w/2,13,w,h);x.restore();return c}
+ const fit=78,sc=Math.min(fit/im.width,fit/im.height),w=im.width*sc,h=im.height*sc;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=6;x.shadowOffsetY=3;x.drawImage(im,60-w/2,94-h,w,h);x.restore();return c}
 function refreshPortraits(){if(!G||!G.players)return;G.players.forEach(P=>{P.portrait=makePortrait(P.pilot)});const me=G.players.find(p=>p.input==='kb')||G.players[0];PORTRAIT=me.portrait}
 (()=>{const _nr=newRun;newRun=function(){const r=_nr.apply(this,arguments);refreshPortraits();return r};
  const _bg=buildG;buildG=function(){const r=_bg.apply(this,arguments);refreshPortraits();return r}})();
@@ -2396,7 +2396,7 @@ function refreshPortraits(){if(!G||!G.players)return;G.players.forEach(P=>{P.por
  rr(x,3,3,394,414,28);x.lineWidth=6;x.strokeStyle='#120c18';x.stroke();rr(x,8,8,384,404,24);x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.12)';x.stroke()}})();
 
 /* ---------- title screen pilot badge ---------- */
-(()=>{const st=document.createElement('style');st.textContent='#pilotTag.pbadge{display:inline-flex;align-items:center;gap:10px;background:rgba(18,13,24,.7);border:3px solid #120c18;border-radius:40px;padding:4px 16px 4px 4px;cursor:pointer;box-shadow:0 4px 0 #120c18;font-size:14px;margin:2px 0}#pilotTag.pbadge .pf{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5b4a78,#241a30);border:3px solid #ffcf4a;overflow:hidden;flex:none}#pilotTag.pbadge .pf img{width:100%;height:118%;object-fit:cover;object-position:50% 0}#pilotTag.pbadge b{color:#ffcf4a;font-size:17px;letter-spacing:1px}#pilotTag.pbadge span{color:#a99db8;font-size:12px;display:block;text-align:left}';document.head.appendChild(st);
+(()=>{const st=document.createElement('style');st.textContent='#pilotTag.pbadge{display:inline-flex;align-items:center;gap:10px;background:rgba(18,13,24,.7);border:3px solid #120c18;border-radius:40px;padding:4px 16px 4px 4px;cursor:pointer;box-shadow:0 4px 0 #120c18;font-size:14px;margin:2px 0}#pilotTag.pbadge .pf{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5b4a78,#241a30);border:3px solid #ffcf4a;overflow:hidden;flex:none}#pilotTag.pbadge .pf img{width:86%;height:86%;margin:9% 7% 0;object-fit:contain;object-position:50% 100%}#pilotTag.pbadge b{color:#ffcf4a;font-size:17px;letter-spacing:1px}#pilotTag.pbadge span{color:#a99db8;font-size:12px;display:block;text-align:left}';document.head.appendChild(st);
  const _tt=toTitle;toTitle=function(){_tt.apply(this,arguments);const el=$('#pilotTag');if(!el)return;const p=SAVE.pilot;const src=p&&(EMBED_SPR.pilots||[])[p.face||0];
   if(p&&src){el.className='pbadge';el.dataset.act='pilot';el.innerHTML=`<div class="pf"><img src="${src}" alt=""></div><div><b>${esc(p.name)}</b><span>${esc((ORIGINS.find(o=>o.id===p.origin)||ORIGINS[0]).name)} · tap to edit</span></div>`}
   else{el.className='lbl';el.removeAttribute('data-act');el.style.fontSize='14px'}}})();
